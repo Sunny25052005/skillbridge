@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import ComingSoon from './components/common/ComingSoon';
 import MainLayout from './components/layout/MainLayout';
 import DashboardPage from './pages/dashboard/DashboardPage';
+import ProfilePage from './pages/profile/ProfilePage';
 import './App.css';
 
 export default function App() {
@@ -37,15 +38,7 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="/profile"
-            element={
-              <ComingSoon
-                title="Developer Profile"
-                description="Your personal developer bio, skill tags, GitHub links, and portfolio will be built once user accounts are added."
-              />
-            }
-          />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route
             path="/settings"
             element={
