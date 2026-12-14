@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -113,4 +114,92 @@ const registerUser = async (req, res) => {
   }
 };
 
-module.exports = { registerUser };
+/**
+ * @desc    Authenticate student and return a signed JWT token
+ * @route   POST /api/auth/login
+ * @access  Public
+ */
+const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+
+    // 1. Validate required fields are present
+    if (
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !email.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide email and password.',
+      });
+    }
+
+    // 2. Normalize and validate email format
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid email address.',
+      });
+    }
+
+    // 3. Look up user and explicitly include password hash (User model uses select: false)
+    const user = await User.findOne({ email: normalizedEmail }).select('+password');
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password.',
+      });
+    }
+
+    // 4. Compare entered password with stored bcrypt hash
+    const isPasswordMatch = await bcrypt.compare(password, user.password);
+    if (!isPasswordMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password.',
+      });
+    }
+
+    // 5. Ensure JWT secret is configured before signing
+    if (!process.env.JWT_SECRET) {
+      console.error('Login User Error: JWT_SECRET is not configured in environment.');
+      return res.status(500).json({
+        success: false,
+        message: 'Authentication configuration error on server.',
+      });
+    }
+
+    // 6. Sign JWT with user's MongoDB ID (never store password/hash in token)
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
+    );
+
+    // 7. Return token and safe user info (never expose password or hash)
+    return res.status(200).json({
+      success: true,
+      message: 'Login successful!',
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        reputationPoints: user.reputationPoints,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error('Login User Error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Something went wrong while logging in.',
+    });
+  }
+};
+
+module.exports = { registerUser, loginUser };
