@@ -2,24 +2,73 @@
 
 **Tagline:** Connect. Collaborate. Create.
 
-SkillBridge is a full-stack MERN web application where college students and developers can discover teammates based on technical skills, form development teams, publish projects, and collaborate.
+SkillBridge is a full-stack MERN web application where college students and developers can manage technical profiles, discover compatible teammates based on skills and interests, form development teams, publish projects, and collaborate.
 
 ## Tech Stack
 
 - **Frontend:** React.js, Vite, React Router DOM, Axios, Lucide React, CSS3
-- **Backend:** Node.js, Express.js, MongoDB, Mongoose, JWT, bcryptjs, dotenv, cors, cookie-parser, Nodemon
+- **Backend:** Node.js, Express.js, MongoDB, Mongoose, JWT (`jsonwebtoken`), `bcryptjs`, `dotenv`, `cors`, `cookie-parser`, Nodemon
 
 ## Project Structure
 
 ```text
 SkillBridge/
-├── client/          # React + Vite frontend
-├── server/          # Node + Express + MongoDB backend
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── common/ComingSoon.jsx
+│   │   │   ├── dashboard/           # GetStartedCard, StatCard, SystemStatusCard
+│   │   │   └── layout/              # MainLayout, Sidebar, TopNav
+│   │   ├── context/                 # Light/dark ThemeContext & hooks
+│   │   ├── pages/
+│   │   │   ├── dashboard/DashboardPage.jsx
+│   │   │   ├── profile/             # ProfilePage, TagEditor, Profile.css
+│   │   │   └── discover/            # DiscoverPage, DeveloperCard, Discover.css
+│   │   ├── services/api.js          # Axios instance (/api proxy) + JWT interceptor
+│   │   └── App.jsx
+│   └── vite.config.js               # Proxies /api requests to http://localhost:5000
+├── server/
+│   ├── config/db.js                 # MongoDB Atlas connection
+│   ├── controllers/                 # authController, profileController, developerController
+│   ├── middleware/authMiddleware.js # JWT Bearer verification (protect)
+│   ├── models/User.js               # Student schema (profile, skills, interests, role)
+│   ├── routes/                      # healthRoutes, authRoutes, profileRoutes, developerRoutes
+│   ├── utils/compatibilityScore.js  # Weighted Jaccard compatibility (70% skills, 30% interests)
+│   └── server.js
 ├── .gitignore
 └── README.md
 ```
 
-## Getting Started (Week 1, Day 1)
+## Implemented Features (Weeks 1–2)
+
+### Week 1: Foundation & Authentication
+- Express server, MongoDB Atlas connection, health-check API (`GET /api/health`), and Vite proxy integration
+- Responsive SkillBridge dashboard with light/dark theme toggle
+- Student registration (`bcryptjs` password hashing) and JWT login (`POST /api/auth/register`, `POST /api/auth/login`)
+- JWT authentication middleware (`protect`) and current-user check (`GET /api/auth/me`)
+- Protected Student Profile API (`GET /api/profile/me`, `PUT /api/profile/me`)
+
+### Week 2: Profiles, Skills & Developer Discovery
+- **Student Profile Editing (`/profile`):** View and edit academic details, bio, experience level, availability, GitHub/LinkedIn links (read-only email, strict field allowlist & validation)
+- **Skills & Interests Management:** Tag/chip editor with duplicate prevention, whitespace trimming, and item limits
+- **Developer Search API (`GET /api/developers`):** Case-insensitive escaped-regex search across name, college, department, skills, and interests (excluding the caller and admin accounts)
+- **Filtering, Sorting & Pagination:** Filters for `skills`, `interests`, `college`, `department`, and `graduationYear`; sorting by `compatibility`, `newest`, `oldest`, `name_asc`, `name_desc`; pagination with `page` and `limit` (max 50)
+- **Compatibility Scoring:** Jaccard similarity across normalized skills (70%) and interests (30%), returning `compatibilityScore`, `matchingSkills`, and `matchingInterests`
+- **Discover Page (`/discover`):** Debounced search, filters, quick skill pills, compatibility badges with highlighted matches, sorting, pagination, and responsive light/dark states
+
+## API Endpoints Summary
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| `GET` | `/api/health` | Public | Verify Express backend status |
+| `POST` | `/api/auth/register` | Public | Register student account (hashes password) |
+| `POST` | `/api/auth/login` | Public | Authenticate student & issue JWT |
+| `GET` | `/api/auth/me` | Private | Fetch authenticated student summary |
+| `GET` | `/api/profile/me` | Private | Fetch logged-in student's full profile |
+| `PUT` | `/api/profile/me` | Private | Update editable profile fields, skills & interests |
+| `GET` | `/api/developers` | Private | Search, filter, score, sort & paginate student developers |
+
+## Getting Started
 
 ### 1. Configure Backend Environment Variables
 
@@ -29,6 +78,7 @@ Create `server/.env`:
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_long_random_secret
+JWT_EXPIRES_IN=1d
 CLIENT_URL=http://localhost:5173
 NODE_ENV=development
 ```

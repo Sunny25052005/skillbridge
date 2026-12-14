@@ -42,6 +42,13 @@ const hasActiveSearchOrFilters = (query) =>
       query.graduationYear.trim()
   );
 
+const isValidGraduationYearInput = (value) => {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  const year = Number(trimmed);
+  return Number.isInteger(year) && year >= 2000 && year <= 2040;
+};
+
 export default function DiscoverPage() {
   const [token, setToken] = useState(
     () => localStorage.getItem(TOKEN_STORAGE_KEY) || ''
@@ -77,7 +84,7 @@ export default function DiscoverPage() {
       filters.department === activeQuery.department &&
       filters.graduationYear === activeQuery.graduationYear;
 
-    if (sameTextFilters) {
+    if (sameTextFilters || !isValidGraduationYearInput(filters.graduationYear)) {
       return undefined;
     }
 
@@ -156,6 +163,9 @@ export default function DiscoverPage() {
 
   const handleTextFilterChange = (event) => {
     const { name, value } = event.target;
+    if (error) {
+      setError('');
+    }
     setFilters((prev) => ({ ...prev, [name]: value, page: 1 }));
   };
 
@@ -170,6 +180,11 @@ export default function DiscoverPage() {
 
   const handleSearchSubmit = (event) => {
     event.preventDefault();
+    if (!isValidGraduationYearInput(filters.graduationYear)) {
+      setLoading(false);
+      setError('Graduation year must be a whole year between 2000 and 2040.');
+      return;
+    }
     setLoading(true);
     setError('');
     setFilters((prev) => ({ ...prev, page: 1 }));
