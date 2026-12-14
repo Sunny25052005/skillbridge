@@ -215,3 +215,181 @@
     grid-template-columns: 1fr;
   }
 }
+
+.profile-edit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-meta-list--two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+
+.profile-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.profile-tag-display {
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   Interactive Tag Editor (Skills & Interests)
+   ========================================================================== */
+.tag-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tag-editor__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tag-editor__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tag-editor__desc {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.tag-chip--indigo {
+  background-color: var(--brand-soft-bg);
+  color: var(--brand-soft-text);
+  border-color: rgba(99, 102, 241, 0.25);
+}
+
+.tag-chip--violet {
+  background-color: rgba(124, 58, 237, 0.12);
+  color: var(--brand-violet);
+  border-color: rgba(139, 92, 246, 0.28);
+}
+
+[data-theme='dark'] .tag-chip--violet {
+  background-color: rgba(139, 92, 246, 0.18);
+  color: #c4b5fd;
+}
+
+.tag-chip__remove {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+
+.tag-chip__remove:hover {
+  opacity: 1;
+}
+
+.tag-editor__empty {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: var(--bg-surface-muted);
+  border: 1px dashed var(--border-color);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.tag-editor__input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.tag-editor__input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface-muted);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.tag-editor__input-row input:focus {
+  border-color: var(--brand-indigo);
+}
+
+.tag-editor__error {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--danger-text);
+}
+
+.tag-editor__suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.tag-editor__suggestions-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.tag-suggestion-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-color);
+  background-color: var(--bg-surface-muted);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.tag-suggestion-btn:hover {
+  border-color: var(--brand-indigo);
+  color: var(--brand-soft-text);
+  background-color: var(--brand-soft-bg);
+}
+
+.profile-save-bar {
+  padding: 16px 22px;
+}
+
+@media (max-width: 768px) {
+  .profile-meta-list--two-col {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,8 @@
 import {
   AlertCircle,
   CheckCircle2,
+  Code2,
+  Compass,
   Edit3,
   ExternalLink,
   GraduationCap,
@@ -21,6 +23,29 @@ import {
   updateMyProfile,
 } from '../../services/api';
 import './Profile.css';
+import TagEditor from './TagEditor';
+
+const SKILL_SUGGESTIONS = [
+  'C++',
+  'Java',
+  'Python',
+  'JavaScript',
+  'React.js',
+  'Node.js',
+  'Express.js',
+  'MongoDB',
+  'MySQL',
+];
+
+const INTEREST_SUGGESTIONS = [
+  'Web Development',
+  'App Development',
+  'Competitive Programming',
+  'Artificial Intelligence',
+  'Cloud Computing',
+  'Open Source',
+  'Software Engineering',
+];
 
 const INITIAL_FORM = {
   name: '',
@@ -28,8 +53,8 @@ const INITIAL_FORM = {
   department: '',
   graduationYear: '',
   bio: '',
-  skills: '',
-  interests: '',
+  skills: [],
+  interests: [],
   experienceLevel: '',
   availability: '',
   github: '',
@@ -45,21 +70,13 @@ const mapProfileToForm = (profile) => ({
       ? String(profile.graduationYear)
       : '',
   bio: profile?.bio || '',
-  skills: Array.isArray(profile?.skills) ? profile.skills.join(', ') : '',
-  interests: Array.isArray(profile?.interests)
-    ? profile.interests.join(', ')
-    : '',
+  skills: Array.isArray(profile?.skills) ? [...profile.skills] : [],
+  interests: Array.isArray(profile?.interests) ? [...profile.interests] : [],
   experienceLevel: profile?.experienceLevel || '',
   availability: profile?.availability || '',
   github: profile?.github || '',
   linkedin: profile?.linkedin || '',
 });
-
-const splitCommaList = (text) =>
-  text
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
 
 const isValidHttpUrl = (value) => {
   try {
@@ -227,8 +244,8 @@ export default function ProfilePage() {
           ? Number(formData.graduationYear)
           : null,
         bio: formData.bio.trim(),
-        skills: splitCommaList(formData.skills),
-        interests: splitCommaList(formData.interests),
+        skills: formData.skills,
+        interests: formData.interests,
         experienceLevel: formData.experienceLevel.trim(),
         availability: formData.availability.trim(),
         github: formData.github.trim(),
@@ -407,7 +424,7 @@ export default function ProfilePage() {
                 }}
               >
                 <Edit3 size={16} />
-                <span>Edit Profile</span>
+                <span>Edit Profile &amp; Skills</span>
               </button>
             )}
 
@@ -450,162 +467,176 @@ export default function ProfilePage() {
       </section>
 
       {isEditing ? (
-        <section className="card">
-          <h2 className="section-title">Edit Student Profile</h2>
-          <p className="section-subtitle">
-            Updates are sent via <code>PUT /api/profile/me</code> using your
-            authenticated JWT.
-          </p>
+        <form
+          className="profile-edit-stack"
+          onSubmit={handleSaveProfile}
+          noValidate
+        >
+          <section className="card">
+            <h2 className="section-title">Edit Student Details</h2>
+            <p className="section-subtitle">
+              Updates are saved via <code>PUT /api/profile/me</code> using your
+              authenticated JWT.
+            </p>
 
-          <form
-            className="profile-form profile-form--grid"
-            onSubmit={handleSaveProfile}
-            noValidate
-          >
-            <label className="profile-field">
-              <span>Full Name</span>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleFormChange}
-                maxLength={60}
+            <div className="profile-form profile-form--grid">
+              <label className="profile-field">
+                <span>Full Name</span>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleFormChange}
+                  maxLength={60}
+                />
+              </label>
+
+              <label className="profile-field">
+                <div className="profile-field__label-row">
+                  <span>Email Address</span>
+                  <span className="profile-field__hint">Read-only</span>
+                </div>
+                <input
+                  type="email"
+                  value={profile?.email || ''}
+                  readOnly
+                  disabled
+                  className="profile-input--readonly"
+                />
+              </label>
+
+              <label className="profile-field">
+                <span>College / University</span>
+                <input
+                  type="text"
+                  name="college"
+                  value={formData.college}
+                  onChange={handleFormChange}
+                  placeholder="e.g. NIT Delhi"
+                />
+              </label>
+
+              <label className="profile-field">
+                <span>Department / Major</span>
+                <input
+                  type="text"
+                  name="department"
+                  value={formData.department}
+                  onChange={handleFormChange}
+                  placeholder="e.g. Computer Science"
+                />
+              </label>
+
+              <label className="profile-field">
+                <span>Graduation Year</span>
+                <input
+                  type="number"
+                  name="graduationYear"
+                  value={formData.graduationYear}
+                  onChange={handleFormChange}
+                  placeholder="e.g. 2027"
+                  min={2000}
+                  max={2040}
+                />
+              </label>
+
+              <label className="profile-field">
+                <span>Experience Level</span>
+                <input
+                  type="text"
+                  name="experienceLevel"
+                  value={formData.experienceLevel}
+                  onChange={handleFormChange}
+                  placeholder="e.g. Beginner, Intermediate"
+                />
+              </label>
+
+              <label className="profile-field">
+                <span>Availability</span>
+                <input
+                  type="text"
+                  name="availability"
+                  value={formData.availability}
+                  onChange={handleFormChange}
+                  placeholder="e.g. Weekends & Hackathons"
+                />
+              </label>
+
+              <label className="profile-field profile-field--full">
+                <div className="profile-field__label-row">
+                  <span>Short Bio</span>
+                  <span className="profile-field__counter">
+                    {formData.bio.length}/500
+                  </span>
+                </div>
+                <textarea
+                  name="bio"
+                  rows={3}
+                  value={formData.bio}
+                  onChange={handleFormChange}
+                  placeholder="Tell potential teammates what you build and enjoy..."
+                  maxLength={500}
+                />
+              </label>
+
+              <label className="profile-field">
+                <span>GitHub URL</span>
+                <input
+                  type="url"
+                  name="github"
+                  value={formData.github}
+                  onChange={handleFormChange}
+                  placeholder="https://github.com/username"
+                />
+              </label>
+
+              <label className="profile-field">
+                <span>LinkedIn URL</span>
+                <input
+                  type="url"
+                  name="linkedin"
+                  value={formData.linkedin}
+                  onChange={handleFormChange}
+                  placeholder="https://linkedin.com/in/username"
+                />
+              </label>
+            </div>
+          </section>
+
+          <div className="grid profile-details-grid">
+            <section className="card">
+              <TagEditor
+                title="Technical Skills"
+                description="Add programming languages, frameworks, and tools you build with."
+                items={formData.skills}
+                onChange={(nextSkills) =>
+                  setFormData((prev) => ({ ...prev, skills: nextSkills }))
+                }
+                suggestions={SKILL_SUGGESTIONS}
+                placeholder="Type a skill (e.g. React.js) and press Add"
+                emptyMessage="No technical skills added yet. Add your first skill below."
+                variant="indigo"
               />
-            </label>
+            </section>
 
-            <label className="profile-field">
-              <div className="profile-field__label-row">
-                <span>Email Address</span>
-                <span className="profile-field__hint">Read-only</span>
-              </div>
-              <input
-                type="email"
-                value={profile?.email || ''}
-                readOnly
-                disabled
-                className="profile-input--readonly"
+            <section className="card">
+              <TagEditor
+                title="Interests"
+                description="Add domains and collaboration areas you want to explore."
+                items={formData.interests}
+                onChange={(nextInterests) =>
+                  setFormData((prev) => ({ ...prev, interests: nextInterests }))
+                }
+                suggestions={INTEREST_SUGGESTIONS}
+                placeholder="Type an interest (e.g. Open Source) and press Add"
+                emptyMessage="No interests added yet. Add your first interest below."
+                variant="violet"
               />
-            </label>
+            </section>
+          </div>
 
-            <label className="profile-field">
-              <span>College / University</span>
-              <input
-                type="text"
-                name="college"
-                value={formData.college}
-                onChange={handleFormChange}
-                placeholder="e.g. NIT Delhi"
-              />
-            </label>
-
-            <label className="profile-field">
-              <span>Department / Major</span>
-              <input
-                type="text"
-                name="department"
-                value={formData.department}
-                onChange={handleFormChange}
-                placeholder="e.g. Computer Science"
-              />
-            </label>
-
-            <label className="profile-field">
-              <span>Graduation Year</span>
-              <input
-                type="number"
-                name="graduationYear"
-                value={formData.graduationYear}
-                onChange={handleFormChange}
-                placeholder="e.g. 2027"
-                min={2000}
-                max={2040}
-              />
-            </label>
-
-            <label className="profile-field">
-              <span>Experience Level</span>
-              <input
-                type="text"
-                name="experienceLevel"
-                value={formData.experienceLevel}
-                onChange={handleFormChange}
-                placeholder="e.g. Beginner, Intermediate"
-              />
-            </label>
-
-            <label className="profile-field">
-              <span>Availability</span>
-              <input
-                type="text"
-                name="availability"
-                value={formData.availability}
-                onChange={handleFormChange}
-                placeholder="e.g. Weekends & Hackathons"
-              />
-            </label>
-
-            <label className="profile-field profile-field--full">
-              <div className="profile-field__label-row">
-                <span>Short Bio</span>
-                <span className="profile-field__counter">
-                  {formData.bio.length}/500
-                </span>
-              </div>
-              <textarea
-                name="bio"
-                rows={3}
-                value={formData.bio}
-                onChange={handleFormChange}
-                placeholder="Tell potential teammates what you build and enjoy..."
-                maxLength={500}
-              />
-            </label>
-
-            <label className="profile-field">
-              <span>Skills (comma-separated)</span>
-              <input
-                type="text"
-                name="skills"
-                value={formData.skills}
-                onChange={handleFormChange}
-                placeholder="React, Node.js, MongoDB"
-              />
-            </label>
-
-            <label className="profile-field">
-              <span>Interests (comma-separated)</span>
-              <input
-                type="text"
-                name="interests"
-                value={formData.interests}
-                onChange={handleFormChange}
-                placeholder="Hackathons, AI, Open Source"
-              />
-            </label>
-
-            <label className="profile-field">
-              <span>GitHub URL</span>
-              <input
-                type="url"
-                name="github"
-                value={formData.github}
-                onChange={handleFormChange}
-                placeholder="https://github.com/username"
-              />
-            </label>
-
-            <label className="profile-field">
-              <span>LinkedIn URL</span>
-              <input
-                type="url"
-                name="linkedin"
-                value={formData.linkedin}
-                onChange={handleFormChange}
-                placeholder="https://linkedin.com/in/username"
-              />
-            </label>
-
-            <div className="profile-actions profile-field--full">
+          <section className="card profile-save-bar">
+            <div className="profile-actions">
               <button
                 type="submit"
                 className="btn btn--primary"
@@ -614,7 +645,7 @@ export default function ProfilePage() {
                 {saving ? (
                   <>
                     <Loader2 size={16} className="spin" />
-                    <span>Saving...</span>
+                    <span>Saving Changes...</span>
                   </>
                 ) : (
                   <>
@@ -637,18 +668,18 @@ export default function ProfilePage() {
                 <span>Cancel</span>
               </button>
             </div>
-          </form>
-        </section>
+          </section>
+        </form>
       ) : (
-        <div className="grid profile-details-grid">
+        <>
           <section className="card">
             <h2 className="section-title">About &amp; Academics</h2>
             <p className="profile-bio">
               {profile?.bio ||
-                'No bio added yet. Click Edit Profile to introduce yourself.'}
+                'No bio added yet. Click Edit Profile & Skills to introduce yourself.'}
             </p>
 
-            <div className="profile-meta-list">
+            <div className="profile-meta-list profile-meta-list--two-col">
               <div className="profile-meta-item">
                 <GraduationCap size={16} />
                 <span>
@@ -680,44 +711,6 @@ export default function ProfilePage() {
                   {profile?.availability || 'Not specified'}
                 </span>
               </div>
-            </div>
-          </section>
-
-          <section className="card">
-            <h2 className="section-title">Skills &amp; Interests</h2>
-
-            <div className="profile-tag-group">
-              <h3 className="profile-tag-heading">Technical Skills</h3>
-              {profile?.skills?.length ? (
-                <div className="profile-tags">
-                  {profile.skills.map((skill) => (
-                    <span key={skill} className="badge badge--indigo">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="section-subtitle">No skills added yet.</p>
-              )}
-            </div>
-
-            <div className="profile-tag-group">
-              <h3 className="profile-tag-heading">Interests</h3>
-              {profile?.interests?.length ? (
-                <div className="profile-tags">
-                  {profile.interests.map((interest) => (
-                    <span key={interest} className="badge badge--neutral">
-                      {interest}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="section-subtitle">No interests added yet.</p>
-              )}
-            </div>
-
-            <div className="profile-tag-group">
-              <h3 className="profile-tag-heading">Developer Links</h3>
               <div className="profile-links">
                 {profile?.github ? (
                   <a
@@ -749,7 +742,77 @@ export default function ProfilePage() {
               </div>
             </div>
           </section>
-        </div>
+
+          <div className="grid profile-details-grid">
+            <section className="card">
+              <div className="profile-section-heading">
+                <div className="stat-card__icon" aria-hidden="true">
+                  <Code2 size={18} />
+                </div>
+                <div>
+                  <h2 className="section-title">Technical Skills</h2>
+                  <p className="section-subtitle">
+                    Core technologies you work with
+                  </p>
+                </div>
+              </div>
+
+              <div className="profile-tag-display">
+                {profile?.skills?.length ? (
+                  <div className="profile-tags">
+                    {profile.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="tag-chip tag-chip--indigo"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="tag-editor__empty">
+                    No technical skills added yet. Click &ldquo;Edit Profile
+                    &amp; Skills&rdquo; to add your stack.
+                  </p>
+                )}
+              </div>
+            </section>
+
+            <section className="card">
+              <div className="profile-section-heading">
+                <div className="stat-card__icon" aria-hidden="true">
+                  <Compass size={18} />
+                </div>
+                <div>
+                  <h2 className="section-title">Interests</h2>
+                  <p className="section-subtitle">
+                    Topics and domains you enjoy collaborating on
+                  </p>
+                </div>
+              </div>
+
+              <div className="profile-tag-display">
+                {profile?.interests?.length ? (
+                  <div className="profile-tags">
+                    {profile.interests.map((interest) => (
+                      <span
+                        key={interest}
+                        className="tag-chip tag-chip--violet"
+                      >
+                        {interest}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="tag-editor__empty">
+                    No interests added yet. Click &ldquo;Edit Profile &amp;
+                    Skills&rdquo; to add areas you want to explore.
+                  </p>
+                )}
+              </div>
+            </section>
+          </div>
+        </>
       )}
     </div>
   );

@@ -72,6 +72,10 @@ const normalizeStringArray = (rawValue, fieldName) => {
     return { error: `${fieldName} must be an array of strings.` };
   }
 
+  if (rawValue.length > 30) {
+    return { error: `You can list at most 30 ${fieldName}.` };
+  }
+
   const cleaned = [];
   const seen = new Set();
 
@@ -80,17 +84,18 @@ const normalizeStringArray = (rawValue, fieldName) => {
       return { error: `Every item in ${fieldName} must be a text string.` };
     }
     const trimmed = item.trim();
-    if (trimmed && !seen.has(trimmed.toLowerCase())) {
-      if (trimmed.length > 50) {
-        return { error: `Each ${fieldName.slice(0, -1)} item cannot exceed 50 characters.` };
-      }
-      seen.add(trimmed.toLowerCase());
-      cleaned.push(trimmed);
+    if (!trimmed) {
+      return { error: `${fieldName} cannot contain empty entries.` };
     }
-  }
-
-  if (cleaned.length > 30) {
-    return { error: `You can list at most 30 ${fieldName}.` };
+    if (trimmed.length > 50) {
+      return { error: `Each ${fieldName.slice(0, -1)} cannot exceed 50 characters.` };
+    }
+    const normalizedKey = trimmed.toLowerCase();
+    if (seen.has(normalizedKey)) {
+      return { error: `Duplicate entry '${trimmed}' is not allowed in ${fieldName}.` };
+    }
+    seen.add(normalizedKey);
+    cleaned.push(trimmed);
   }
 
   return { value: cleaned };
