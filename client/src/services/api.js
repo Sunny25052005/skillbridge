@@ -58,4 +58,23 @@ export const updateMyProfile = async (profileData) => {
   return response.data;
 };
 
+/**
+ * Fetches student developers with optional search, filters, sorting, and pagination.
+ */
+export const fetchDevelopers = async (params = {}, signal) => {
+  const cleanParams = {};
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && String(value).trim() !== '') {
+      cleanParams[key] = String(value).trim();
+    }
+  }
+
+  const response = await api.get('/developers', {
+    params: cleanParams,
+    signal,
+  });
+  return response.data;
+};
+
 export default api;
