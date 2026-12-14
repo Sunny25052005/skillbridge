@@ -202,4 +202,49 @@ const loginUser = async (req, res) => {
   }
 };
 
-module.exports = { registerUser, loginUser };
+/**
+ * @desc    Get the currently authenticated student's profile
+ * @route   GET /api/auth/me
+ * @access  Private (Protected by JWT middleware)
+ */
+const getMe = async (req, res) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Not authorized. User not found.',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      user: {
+        id: req.user._id,
+        name: req.user.name,
+        email: req.user.email,
+        college: req.user.college,
+        department: req.user.department,
+        graduationYear: req.user.graduationYear,
+        bio: req.user.bio,
+        profileImage: req.user.profileImage,
+        skills: req.user.skills,
+        interests: req.user.interests,
+        experienceLevel: req.user.experienceLevel,
+        availability: req.user.availability,
+        github: req.user.github,
+        linkedin: req.user.linkedin,
+        role: req.user.role,
+        reputationPoints: req.user.reputationPoints,
+        createdAt: req.user.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error('Get Me Error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve authenticated user.',
+    });
+  }
+};
+
+module.exports = { registerUser, loginUser, getMe };
