@@ -9,6 +9,32 @@ const EDITABLE_STRING_FIELDS = [
 
 const URL_FIELDS = ['profileImage', 'github', 'linkedin'];
 
+const ALLOWED_EDITABLE_FIELDS = new Set([
+  'name',
+  'college',
+  'department',
+  'graduationYear',
+  'bio',
+  'profileImage',
+  'skills',
+  'interests',
+  'experienceLevel',
+  'availability',
+  'github',
+  'linkedin',
+]);
+
+const PROTECTED_FIELDS = new Set([
+  '_id',
+  'id',
+  'userId',
+  'email',
+  'password',
+  'role',
+  'reputationPoints',
+  'createdAt',
+]);
+
 /**
  * Formats a Mongoose User document into a safe profile payload (never includes password).
  */
@@ -75,10 +101,22 @@ const normalizeStringArray = (rawValue, fieldName) => {
  * Protected fields (role, reputationPoints, email, password, _id) are never included.
  */
 const buildAllowedUpdates = (body) => {
+  for (const key of Object.keys(body)) {
+    if (PROTECTED_FIELDS.has(key)) {
+      return { error: `Field '${key}' is protected and cannot be modified.` };
+    }
+    if (!ALLOWED_EDITABLE_FIELDS.has(key)) {
+      return { error: `Unexpected field '${key}' is not allowed.` };
+    }
+  }
+
   const updates = {};
 
   if (body.name !== undefined) {
-    if (typeof body.name !== 'string' || body.name.trim().length < 2) {
+    if (typeof body.name !== 'string' || !body.name.trim()) {
+      return { error: 'Name cannot be empty.' };
+    }
+    if (body.name.trim().length < 2) {
       return { error: 'Name must be at least 2 characters long.' };
     }
     if (body.name.trim().length > 60) {
@@ -113,6 +151,9 @@ const buildAllowedUpdates = (body) => {
     if (body[field] !== undefined) {
       if (typeof body[field] !== 'string') {
         return { error: `${field} must be a string.` };
+      }
+      if (body[field].length > 0 && body[field].trim().length === 0) {
+        return { error: `${field} cannot contain only whitespace.` };
       }
       if (body[field].trim().length > 120) {
         return { error: `${field} cannot exceed 120 characters.` };
@@ -202,7 +243,7 @@ const updateMyProfile = async (req, res) => {
     const updatedUser = await User.findByIdAndUpdate(
       req.user._id,
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).select('-password');
 
     if (!updatedUser) {

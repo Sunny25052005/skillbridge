@@ -20,6 +20,7 @@ import {
   registerStudent,
   updateMyProfile,
 } from '../../services/api';
+import './Profile.css';
 
 const INITIAL_FORM = {
   name: '',
@@ -60,6 +61,46 @@ const splitCommaList = (text) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
+const isValidHttpUrl = (value) => {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const validateProfileForm = (form) => {
+  if (!form.name.trim()) {
+    return 'Full name cannot be empty.';
+  }
+  if (form.name.trim().length < 2) {
+    return 'Full name must be at least 2 characters long.';
+  }
+  if (form.college.length > 0 && !form.college.trim()) {
+    return 'College cannot contain only whitespace.';
+  }
+  if (form.department.length > 0 && !form.department.trim()) {
+    return 'Department cannot contain only whitespace.';
+  }
+  if (form.graduationYear.trim()) {
+    const year = Number(form.graduationYear);
+    if (!Number.isInteger(year) || year < 2000 || year > 2040) {
+      return 'Graduation year must be a whole year between 2000 and 2040.';
+    }
+  }
+  if (form.bio.trim().length > 500) {
+    return 'Bio cannot exceed 500 characters.';
+  }
+  if (form.github.trim() && !isValidHttpUrl(form.github.trim())) {
+    return 'GitHub URL must start with http:// or https://.';
+  }
+  if (form.linkedin.trim() && !isValidHttpUrl(form.linkedin.trim())) {
+    return 'LinkedIn URL must start with http:// or https://.';
+  }
+  return '';
+};
+
 export default function ProfilePage() {
   const [token, setToken] = useState(
     () => localStorage.getItem(TOKEN_STORAGE_KEY) || ''
@@ -74,7 +115,6 @@ export default function ProfilePage() {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  // Quick sign-in / sign-up state when not authenticated yet
   const [authMode, setAuthMode] = useState('login');
   const [authForm, setAuthForm] = useState({
     name: '',
@@ -169,23 +209,30 @@ export default function ProfilePage() {
     event.preventDefault();
     setError('');
     setSuccessMsg('');
+
+    const validationError = validateProfileForm(formData);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setSaving(true);
 
     try {
       const payload = {
-        name: formData.name,
-        college: formData.college,
-        department: formData.department,
+        name: formData.name.trim(),
+        college: formData.college.trim(),
+        department: formData.department.trim(),
         graduationYear: formData.graduationYear.trim()
           ? Number(formData.graduationYear)
           : null,
-        bio: formData.bio,
+        bio: formData.bio.trim(),
         skills: splitCommaList(formData.skills),
         interests: splitCommaList(formData.interests),
-        experienceLevel: formData.experienceLevel,
-        availability: formData.availability,
-        github: formData.github,
-        linkedin: formData.linkedin,
+        experienceLevel: formData.experienceLevel.trim(),
+        availability: formData.availability.trim(),
+        github: formData.github.trim(),
+        linkedin: formData.linkedin.trim(),
       };
 
       const data = await updateMyProfile(payload);
@@ -382,7 +429,7 @@ export default function ProfilePage() {
           >
             <AlertCircle size={18} />
             <div>
-              <strong>Error</strong>
+              <strong>Validation / Request Error</strong>
               <p>{error}</p>
             </div>
           </div>
@@ -413,6 +460,7 @@ export default function ProfilePage() {
           <form
             className="profile-form profile-form--grid"
             onSubmit={handleSaveProfile}
+            noValidate
           >
             <label className="profile-field">
               <span>Full Name</span>
@@ -421,9 +469,21 @@ export default function ProfilePage() {
                 name="name"
                 value={formData.name}
                 onChange={handleFormChange}
-                required
-                minLength={2}
                 maxLength={60}
+              />
+            </label>
+
+            <label className="profile-field">
+              <div className="profile-field__label-row">
+                <span>Email Address</span>
+                <span className="profile-field__hint">Read-only</span>
+              </div>
+              <input
+                type="email"
+                value={profile?.email || ''}
+                readOnly
+                disabled
+                className="profile-input--readonly"
               />
             </label>
 
@@ -485,7 +545,12 @@ export default function ProfilePage() {
             </label>
 
             <label className="profile-field profile-field--full">
-              <span>Short Bio</span>
+              <div className="profile-field__label-row">
+                <span>Short Bio</span>
+                <span className="profile-field__counter">
+                  {formData.bio.length}/500
+                </span>
+              </div>
               <textarea
                 name="bio"
                 rows={3}
@@ -579,7 +644,8 @@ export default function ProfilePage() {
           <section className="card">
             <h2 className="section-title">About &amp; Academics</h2>
             <p className="profile-bio">
-              {profile?.bio || 'No bio added yet. Click Edit Profile to introduce yourself.'}
+              {profile?.bio ||
+                'No bio added yet. Click Edit Profile to introduce yourself.'}
             </p>
 
             <div className="profile-meta-list">
