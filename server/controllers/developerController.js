@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { calculateCompatibility } = require('../utils/compatibilityScore');
 
 const PUBLIC_DEVELOPER_FIELDS =
   'name college department graduationYear bio profileImage skills interests experienceLevel availability github linkedin reputationPoints createdAt';
@@ -7,12 +8,14 @@ const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 
-const SORT_OPTIONS = {
+const DB_SORT_OPTIONS = {
   newest: { createdAt: -1 },
   oldest: { createdAt: 1 },
   name_asc: { name: 1, createdAt: -1 },
   name_desc: { name: -1, createdAt: -1 },
 };
+
+const VALID_SORT_KEYS = [...Object.keys(DB_SORT_OPTIONS), 'compatibility'];
 
 const ALLOWED_QUERY_PARAMS = new Set([
   'search',
@@ -51,12 +54,8 @@ const getStringParam = (rawValue, paramName) => {
  */
 const parseRegexList = (rawValue, paramName) => {
   const { value, error } = getStringParam(rawValue, paramName);
-  if (error) {
-    return { error };
-  }
-  if (!value) {
-    return { values: [] };
-  }
+  if (error) return { error };
+  if (!value) return { values: [] };
 
   const regexList = value
     .split(',')
@@ -99,8 +98,7 @@ const parsePagination = (query) => {
 };
 
 /**
- * Builds the validated MongoDB filter and sort option from req.query.
- * Skills and interests use $in (matches developers having ANY of the specified tags).
+ * Builds the validated MongoDB filter, sort option, and pagination from req.query.
  */
 const buildDeveloperQueryOptions = (query, currentUserId) => {
   for (const key of Object.keys(query)) {
@@ -164,9 +162,9 @@ const buildDeveloperQueryOptions = (query, currentUserId) => {
   const sortParam = getStringParam(query.sort, 'sort');
   if (sortParam.error) return { error: sortParam.error };
   const sortKey = sortParam.value || 'newest';
-  if (!Object.prototype.hasOwnProperty.call(SORT_OPTIONS, sortKey)) {
+  if (!VALID_SORT_KEYS.includes(sortKey)) {
     return {
-      error: `Invalid sort option '${sortKey}'. Allowed values: ${Object.keys(SORT_OPTIONS).join(', ')}.`,
+      error: `Invalid sort option '${sortKey}'. Allowed values: ${VALID_SORT_KEYS.join(', ')}.`,
     };
   }
 
@@ -175,19 +173,28 @@ const buildDeveloperQueryOptions = (query, currentUserId) => {
 
   return {
     filter,
-    sortOption: SORT_OPTIONS[sortKey],
+    sortKey,
     pagination,
   };
 };
 
 /**
- * @desc    Search, filter, sort, and paginate registered student developers
+ * Attaches compatibilityScore, matchingSkills, and matchingInterests relative to req.user.
+ */
+const enrichWithCompatibility = (currentUser, developers) =>
+  developers.map((dev) => ({
+    ...dev,
+    ...calculateCompatibility(currentUser, dev),
+  }));
+
+/**
+ * @desc    Search, filter, score compatibility, sort, and paginate student developers
  * @route   GET /api/developers
  * @access  Private
  */
 const getAllDevelopers = async (req, res) => {
   try {
-    const { filter, sortOption, pagination, error } = buildDeveloperQueryOptions(
+    const { filter, sortKey, pagination, error } = buildDeveloperQueryOptions(
       req.query,
       req.user._id
     );
@@ -200,15 +207,40 @@ const getAllDevelopers = async (req, res) => {
     }
 
     const { page, limit, skip } = pagination;
+    let totalDevelopers = 0;
+    let developers = [];
 
-    const [totalDevelopers, developers] = await Promise.all([
-      User.countDocuments(filter),
-      User.find(filter)
+    if (sortKey === 'compatibility') {
+      // Compatibility depends dynamically on req.user, so we score in application code
+      // before slicing the requested page to keep pagination accurate across all matches.
+      const candidates = await User.find(filter)
         .select(PUBLIC_DEVELOPER_FIELDS)
-        .sort(sortOption)
-        .skip(skip)
-        .limit(limit),
-    ]);
+        .sort({ createdAt: -1 })
+        .lean();
+
+      const scored = enrichWithCompatibility(req.user, candidates).sort((a, b) => {
+        if (b.compatibilityScore !== a.compatibilityScore) {
+          return b.compatibilityScore - a.compatibilityScore;
+        }
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+
+      totalDevelopers = scored.length;
+      developers = scored.slice(skip, skip + limit);
+    } else {
+      const [count, rawPageDevelopers] = await Promise.all([
+        User.countDocuments(filter),
+        User.find(filter)
+          .select(PUBLIC_DEVELOPER_FIELDS)
+          .sort(DB_SORT_OPTIONS[sortKey])
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+      ]);
+
+      totalDevelopers = count;
+      developers = enrichWithCompatibility(req.user, rawPageDevelopers);
+    }
 
     const totalPages = Math.ceil(totalDevelopers / limit);
 
