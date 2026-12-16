@@ -23,23 +23,24 @@ SkillBridge/
 │   │   ├── pages/
 │   │   │   ├── dashboard/DashboardPage.jsx
 │   │   │   ├── profile/             # ProfilePage, TagEditor, Profile.css
-│   │   │   └── discover/            # DiscoverPage, DeveloperCard, Discover.css
+│   │   │   ├── discover/            # DiscoverPage, DeveloperCard, Discover.css
+│   │   │   └── projects/            # ProjectsPage, CreateProjectPage, Projects.css, CreateProject.css
 │   │   ├── services/api.js          # Axios instance (/api proxy) + JWT interceptor
 │   │   └── App.jsx
 │   └── vite.config.js               # Proxies /api requests to http://localhost:5000
 ├── server/
 │   ├── config/db.js                 # MongoDB Atlas connection
-│   ├── controllers/                 # authController, profileController, developerController
+│   ├── controllers/                 # authController, profileController, developerController, projectController
 │   ├── middleware/authMiddleware.js # JWT Bearer verification (protect)
-│   ├── models/User.js               # Student schema (profile, skills, interests, role)
-│   ├── routes/                      # healthRoutes, authRoutes, profileRoutes, developerRoutes
-│   ├── utils/compatibilityScore.js  # Weighted Jaccard compatibility (70% skills, 30% interests)
+│   ├── models/                      # User, Project
+│   ├── routes/                      # healthRoutes, authRoutes, profileRoutes, developerRoutes, projectRoutes
+│   ├── utils/                       # compatibilityScore, stringArray
 │   └── server.js
 ├── .gitignore
 └── README.md
 ```
 
-## Implemented Features (Weeks 1–2)
+## Implemented Features (Weeks 1–3)
 
 ### Week 1: Foundation & Authentication
 - Express server, MongoDB Atlas connection, health-check API (`GET /api/health`), and Vite proxy integration
@@ -56,6 +57,11 @@ SkillBridge/
 - **Compatibility Scoring:** Jaccard similarity across normalized skills (70%) and interests (30%), returning `compatibilityScore`, `matchingSkills`, and `matchingInterests`
 - **Discover Page (`/discover`):** Debounced search, filters, quick skill pills, compatibility badges with highlighted matches, sorting, pagination, and responsive light/dark states
 
+### Week 3 (Day 1): Projects & Listings
+- **Project Model (`Project.js`):** Title, description, category, `techStack`, `requiredSkills`, `owner` (`ObjectId` ref to `User`), `status` (`Planning`, `In Progress`, `Completed`), and timestamps
+- **Project CRUD APIs (`/api/projects*`):** Create (`POST /`), list all (`GET /`), list mine (`GET /my`), details (`GET /:id`), and owner-only (`403` enforced) update (`PUT /:id`) & delete (`DELETE /:id`)
+- **Projects Frontend (`/projects`, `/projects/create`, `/projects/edit/:id`):** All Projects / My Projects tabs, View Details modal, reusable `TagEditor` for stacks & skills, and inline delete confirmation
+
 ## API Endpoints Summary
 
 | Method | Endpoint | Access | Purpose |
@@ -67,6 +73,12 @@ SkillBridge/
 | `GET` | `/api/profile/me` | Private | Fetch logged-in student's full profile |
 | `PUT` | `/api/profile/me` | Private | Update editable profile fields, skills & interests |
 | `GET` | `/api/developers` | Private | Search, filter, score, sort & paginate student developers |
+| `POST` | `/api/projects` | Private | Publish a new student project (owner auto-assigned) |
+| `GET` | `/api/projects` | Private | List all student projects with safe owner details |
+| `GET` | `/api/projects/my` | Private | List projects created by the logged-in student |
+| `GET` | `/api/projects/:id` | Private | Fetch single project details by ObjectId |
+| `PUT` | `/api/projects/:id` | Private | Update own project (`403` for non-owners) |
+| `DELETE` | `/api/projects/:id` | Private | Delete own project (`403` for non-owners) |
 
 ## Getting Started
 

@@ -77,4 +77,52 @@ export const fetchDevelopers = async (params = {}, signal) => {
   return response.data;
 };
 
+/**
+ * Fetches all projects via GET /api/projects.
+ */
+export const fetchProjects = async (signal) => {
+  const response = await api.get('/projects', { signal });
+  return response.data;
+};
+
+/**
+ * Fetches projects created by the logged-in student via GET /api/projects/my.
+ */
+export const fetchMyProjects = async (signal) => {
+  const response = await api.get('/projects/my', { signal });
+  return response.data;
+};
+
+/**
+ * Fetches single project details via GET /api/projects/:id.
+ */
+export const fetchProjectById = async (projectId, signal) => {
+  const response = await api.get(`/projects/${projectId}`, { signal });
+  return response.data;
+};
+
+/**
+ * Creates a new project via POST /api/projects.
+ */
+export const createProject = async (projectData) => {
+  const response = await api.post('/projects', projectData);
+  return response.data;
+};
+
+/**
+ * Updates an owned project via PUT /api/projects/:id.
+ */
+export const updateProject = async (projectId, projectData) => {
+  const response = await api.put(`/projects/${projectId}`, projectData);
+  return response.data;
+};
+
+/**
+ * Deletes an owned project via DELETE /api/projects/:id.
+ */
+export const deleteProject = async (projectId) => {
+  const response = await api.delete(`/projects/${projectId}`);
+  return response.data;
+};
+
 export default api;

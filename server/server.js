@@ -9,6 +9,7 @@ const authRoutes = require('./routes/authRoutes');
 const developerRoutes = require('./routes/developerRoutes');
 const healthRoutes = require('./routes/healthRoutes');
 const profileRoutes = require('./routes/profileRoutes');
+const projectRoutes = require('./routes/projectRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,6 +32,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/developers', developerRoutes);
+app.use('/api/projects', projectRoutes);
 
 // Handle malformed JSON request bodies cleanly
 app.use((err, req, res, next) => {

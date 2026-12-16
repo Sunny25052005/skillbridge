@@ -1,5 +1,6 @@
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
+import './Profile.css';
 
 export default function TagEditor({
   title,

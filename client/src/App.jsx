@@ -4,6 +4,8 @@ import MainLayout from './components/layout/MainLayout';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import DiscoverPage from './pages/discover/DiscoverPage';
 import ProfilePage from './pages/profile/ProfilePage';
+import CreateProjectPage from './pages/projects/CreateProjectPage';
+import ProjectsPage from './pages/projects/ProjectsPage';
 import './App.css';
 
 export default function App() {
@@ -13,15 +15,9 @@ export default function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/discover" element={<DiscoverPage />} />
-          <Route
-            path="/projects"
-            element={
-              <ComingSoon
-                title="Projects Showcase"
-                description="Publishing projects, tagging tech stacks, and browsing student builds will be implemented in upcoming lessons."
-              />
-            }
-          />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/create" element={<CreateProjectPage />} />
+          <Route path="/projects/edit/:id" element={<CreateProjectPage />} />
           <Route
             path="/teams"
             element={
