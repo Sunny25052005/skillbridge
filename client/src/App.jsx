@@ -7,6 +7,8 @@ import ProfilePage from './pages/profile/ProfilePage';
 import CreateProjectPage from './pages/projects/CreateProjectPage';
 import ProjectDetailsPage from './pages/projects/ProjectDetailsPage';
 import ProjectsPage from './pages/projects/ProjectsPage';
+import CreateTeamPage from './pages/teams/CreateTeamPage';
+import TeamsPage from './pages/teams/TeamsPage';
 import './App.css';
 
 export default function App() {
@@ -20,15 +22,8 @@ export default function App() {
           <Route path="/projects/create" element={<CreateProjectPage />} />
           <Route path="/projects/edit/:id" element={<CreateProjectPage />} />
           <Route path="/projects/:id" element={<ProjectDetailsPage />} />
-          <Route
-            path="/teams"
-            element={
-              <ComingSoon
-                title="My Teams"
-                description="Team creation, role invitations, and hackathon collaboration rooms will be implemented in upcoming lessons."
-              />
-            }
-          />
+          <Route path="/teams" element={<TeamsPage />} />
+          <Route path="/teams/create" element={<CreateTeamPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route
             path="/settings"

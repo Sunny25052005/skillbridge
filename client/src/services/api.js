@@ -125,4 +125,28 @@ export const deleteProject = async (projectId) => {
   return response.data;
 };
 
+/**
+ * Fetches all teams via GET /api/teams.
+ */
+export const fetchTeams = async (signal) => {
+  const response = await api.get('/teams', { signal });
+  return response.data;
+};
+
+/**
+ * Fetches teams where the logged-in student is leader or member via GET /api/teams/my.
+ */
+export const fetchMyTeams = async (signal) => {
+  const response = await api.get('/teams/my', { signal });
+  return response.data;
+};
+
+/**
+ * Creates a collaboration team via POST /api/teams.
+ */
+export const createTeam = async (teamData) => {
+  const response = await api.post('/teams', teamData);
+  return response.data;
+};
+
 export default api;
