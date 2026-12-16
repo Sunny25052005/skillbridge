@@ -12,7 +12,6 @@ import {
   RefreshCw,
   Trash2,
   User,
-  X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -20,26 +19,11 @@ import {
   TOKEN_STORAGE_KEY,
   deleteProject,
   fetchMyProjects,
-  fetchProjectById,
   fetchProjects,
   getMyProfile,
 } from '../../services/api';
+import { formatProjectDate, getStatusBadgeClass } from './projectUtils';
 import './Projects.css';
-
-const getStatusBadgeClass = (status) => {
-  if (status === 'Completed') return 'project-status--completed';
-  if (status === 'In Progress') return 'project-status--progress';
-  return 'project-status--planning';
-};
-
-const formatDate = (isoString) => {
-  if (!isoString) return 'Recently added';
-  return new Date(isoString).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-};
 
 export default function ProjectsPage() {
   const location = useLocation();
@@ -62,9 +46,6 @@ export default function ProjectsPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState('');
   const [deletingId, setDeletingId] = useState('');
   const [refreshTick, setRefreshTick] = useState(0);
-
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [detailsLoading, setDetailsLoading] = useState(false);
 
   useEffect(() => {
     if (!token) return undefined;
@@ -108,25 +89,6 @@ export default function ProjectsPage() {
     setRefreshTick((prev) => prev + 1);
   };
 
-  const handleViewDetails = async (projectId) => {
-    setDetailsLoading(true);
-    setError('');
-    try {
-      const res = await fetchProjectById(projectId);
-      setSelectedProject(res.data || null);
-    } catch (err) {
-      if (err.response?.status === 401) {
-        localStorage.removeItem(TOKEN_STORAGE_KEY);
-        setToken('');
-      }
-      setError(
-        err.response?.data?.message || 'Unable to load project details.'
-      );
-    } finally {
-      setDetailsLoading(false);
-    }
-  };
-
   const handleDeleteConfirm = async (projectId) => {
     setDeletingId(projectId);
     setError('');
@@ -134,9 +96,6 @@ export default function ProjectsPage() {
     try {
       const res = await deleteProject(projectId);
       setConfirmDeleteId('');
-      if (selectedProject?._id === projectId) {
-        setSelectedProject(null);
-      }
       setSuccessMsg(res?.message || 'Project deleted successfully.');
       handleRefreshProjects();
     } catch (err) {
@@ -298,7 +257,14 @@ export default function ProjectsPage() {
               <article key={project._id} className="card project-card">
                 <div className="project-card__header">
                   <div>
-                    <h2 className="project-card__title">{project.title}</h2>
+                    <h2 className="project-card__title">
+                      <Link
+                        to={`/projects/${project._id}`}
+                        className="project-card__title-link"
+                      >
+                        {project.title}
+                      </Link>
+                    </h2>
                     <p className="project-card__category">
                       <Layers size={14} aria-hidden="true" />
                       <span>{project.category}</span>
@@ -368,7 +334,7 @@ export default function ProjectsPage() {
                   </span>
                   <span className="project-card__meta-item">
                     <Calendar size={14} aria-hidden="true" />
-                    <span>{formatDate(project.createdAt)}</span>
+                    <span>{formatProjectDate(project.createdAt)}</span>
                   </span>
                 </div>
 
@@ -399,15 +365,13 @@ export default function ProjectsPage() {
                 )}
 
                 <div className="project-card__actions">
-                  <button
-                    type="button"
+                  <Link
+                    to={`/projects/${project._id}`}
                     className="btn btn--secondary btn--sm"
-                    disabled={detailsLoading}
-                    onClick={() => handleViewDetails(project._id)}
                   >
                     <Eye size={14} />
                     <span>View Details</span>
-                  </button>
+                  </Link>
 
                   {isOwner && (
                     <div className="project-card__owner-actions">
@@ -432,108 +396,6 @@ export default function ProjectsPage() {
               </article>
             );
           })}
-        </div>
-      )}
-
-      {selectedProject && (
-        <div
-          className="project-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
-          onClick={() => setSelectedProject(null)}
-        >
-          <div
-            className="card project-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="project-modal__header">
-              <div>
-                <span
-                  className={`project-status-badge ${getStatusBadgeClass(
-                    selectedProject.status
-                  )}`}
-                >
-                  {selectedProject.status}
-                </span>
-                <h2
-                  id="project-modal-title"
-                  className="project-card__title"
-                  style={{ marginTop: 8 }}
-                >
-                  {selectedProject.title}
-                </h2>
-                <p className="project-card__category">
-                  <Layers size={14} aria-hidden="true" />
-                  <span>{selectedProject.category}</span>
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close project details"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <p className="project-modal__full-desc">
-              {selectedProject.description}
-            </p>
-
-            <div className="project-card__tag-groups">
-              <div className="project-card__tag-row">
-                <span className="project-card__label">Technology Stack</span>
-                <div className="project-card__tags">
-                  {selectedProject.techStack?.length > 0 ? (
-                    selectedProject.techStack.map((tech) => (
-                      <span key={tech} className="project-tag project-tag--tech">
-                        {tech}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="project-card__muted">None listed</span>
-                  )}
-                </div>
-              </div>
-
-              <div className="project-card__tag-row">
-                <span className="project-card__label">Required Skills</span>
-                <div className="project-card__tags">
-                  {selectedProject.requiredSkills?.length > 0 ? (
-                    selectedProject.requiredSkills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="project-tag project-tag--skill"
-                      >
-                        {skill}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="project-card__muted">None listed</span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="project-card__meta">
-              <span className="project-card__meta-item">
-                <User size={14} aria-hidden="true" />
-                <span>
-                  Owner: {selectedProject.owner?.name || 'SkillBridge Student'}
-                  {selectedProject.owner?.department
-                    ? ` (${selectedProject.owner.department})`
-                    : ''}
-                </span>
-              </span>
-              <span className="project-card__meta-item">
-                <Calendar size={14} aria-hidden="true" />
-                <span>Created {formatDate(selectedProject.createdAt)}</span>
-              </span>
-            </div>
-          </div>
         </div>
       )}
     </div>

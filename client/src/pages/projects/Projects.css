@@ -117,6 +117,15 @@
   line-height: 1.35;
 }
 
+.project-card__title-link {
+  color: inherit;
+  transition: color 0.15s ease;
+}
+
+.project-card__title-link:hover {
+  color: var(--brand-indigo);
+}
+
 .project-card__category {
   margin: 4px 0 0;
   display: inline-flex;
@@ -299,42 +308,6 @@
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-}
-
-/* Details Modal */
-.project-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(15, 23, 42, 0.6);
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  z-index: 60;
-}
-
-.project-modal {
-  width: 100%;
-  max-width: 660px;
-  max-height: 90vh;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.project-modal__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.project-modal__full-desc {
-  margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.65;
-  color: var(--text-secondary);
-  white-space: pre-wrap;
 }
 
 @media (max-width: 900px) {

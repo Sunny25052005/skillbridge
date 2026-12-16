@@ -24,7 +24,7 @@ SkillBridge/
 │   │   │   ├── dashboard/DashboardPage.jsx
 │   │   │   ├── profile/             # ProfilePage, TagEditor, Profile.css
 │   │   │   ├── discover/            # DiscoverPage, DeveloperCard, Discover.css
-│   │   │   └── projects/            # ProjectsPage, CreateProjectPage, Projects.css, CreateProject.css
+│   │   │   └── projects/            # ProjectsPage, CreateProjectPage, ProjectDetailsPage, projectUtils.js & CSS
 │   │   ├── services/api.js          # Axios instance (/api proxy) + JWT interceptor
 │   │   └── App.jsx
 │   └── vite.config.js               # Proxies /api requests to http://localhost:5000
@@ -57,10 +57,10 @@ SkillBridge/
 - **Compatibility Scoring:** Jaccard similarity across normalized skills (70%) and interests (30%), returning `compatibilityScore`, `matchingSkills`, and `matchingInterests`
 - **Discover Page (`/discover`):** Debounced search, filters, quick skill pills, compatibility badges with highlighted matches, sorting, pagination, and responsive light/dark states
 
-### Week 3 (Day 1): Projects & Listings
+### Week 3 (Days 1–2): Projects, Details & Owner Management
 - **Project Model (`Project.js`):** Title, description, category, `techStack`, `requiredSkills`, `owner` (`ObjectId` ref to `User`), `status` (`Planning`, `In Progress`, `Completed`), and timestamps
-- **Project CRUD APIs (`/api/projects*`):** Create (`POST /`), list all (`GET /`), list mine (`GET /my`), details (`GET /:id`), and owner-only (`403` enforced) update (`PUT /:id`) & delete (`DELETE /:id`)
-- **Projects Frontend (`/projects`, `/projects/create`, `/projects/edit/:id`):** All Projects / My Projects tabs, View Details modal, reusable `TagEditor` for stacks & skills, and inline delete confirmation
+- **Project CRUD APIs (`/api/projects*`):** Create (`POST /`), list all (`GET /`), list mine (`GET /my`), details (`GET /:id` with safe public owner profile fields), and owner-only (`403` enforced) update (`PUT /:id`) & delete (`DELETE /:id`)
+- **Projects Frontend (`/projects`, `/projects/create`, `/projects/edit/:id`, `/projects/:id`):** All Projects / My Projects tabs, dedicated Project Details page with owner public profile card, reusable `TagEditor` for stacks & skills, and owner-only edit/delete confirmation
 
 ## API Endpoints Summary
 

@@ -5,6 +5,7 @@ import DashboardPage from './pages/dashboard/DashboardPage';
 import DiscoverPage from './pages/discover/DiscoverPage';
 import ProfilePage from './pages/profile/ProfilePage';
 import CreateProjectPage from './pages/projects/CreateProjectPage';
+import ProjectDetailsPage from './pages/projects/ProjectDetailsPage';
 import ProjectsPage from './pages/projects/ProjectsPage';
 import './App.css';
 
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/create" element={<CreateProjectPage />} />
           <Route path="/projects/edit/:id" element={<CreateProjectPage />} />
+          <Route path="/projects/:id" element={<ProjectDetailsPage />} />
           <Route
             path="/teams"
             element={

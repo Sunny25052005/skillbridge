@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 const { Project, VALID_PROJECT_STATUSES } = require('../models/Project');
 const { normalizeStringArray } = require('../utils/stringArray');
 
-const PUBLIC_OWNER_FIELDS = 'name college department graduationYear profileImage';
+const PUBLIC_OWNER_FIELDS =
+  'name college department graduationYear bio profileImage skills experienceLevel availability github linkedin';
 
 const ALLOWED_PROJECT_FIELDS = new Set([
   'title',
