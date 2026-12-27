@@ -2,21 +2,27 @@ import {
   AlertCircle,
   Calendar,
   CheckCircle2,
+  Clock,
   Crown,
   FolderKanban,
+  Inbox,
   Loader2,
   LogIn,
   Plus,
   RefreshCw,
+  Send,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   TOKEN_STORAGE_KEY,
+  fetchMySentRequests,
   fetchMyTeams,
   fetchTeams,
   getMyProfile,
+  sendTeamJoinRequest,
 } from '../../services/api';
 import { formatProjectDate } from '../projects/projectUtils';
 import './Teams.css';
@@ -37,12 +43,20 @@ export default function TeamsPage() {
 
   const [allTeams, setAllTeams] = useState([]);
   const [myTeams, setMyTeams] = useState([]);
+  const [sentRequests, setSentRequests] = useState([]);
   const [loading, setLoading] = useState(() =>
     Boolean(localStorage.getItem(TOKEN_STORAGE_KEY))
   );
   const [error, setError] = useState('');
-  const [successMsg] = useState(() => location.state?.successMessage || '');
+  const [successMsg, setSuccessMsg] = useState(
+    () => location.state?.successMessage || ''
+  );
   const [refreshTick, setRefreshTick] = useState(0);
+
+  // Join-request composer state per team card
+  const [openRequestTeamId, setOpenRequestTeamId] = useState('');
+  const [requestMessage, setRequestMessage] = useState('');
+  const [submittingTeamId, setSubmittingTeamId] = useState('');
 
   useEffect(() => {
     if (!token) return undefined;
@@ -50,18 +64,25 @@ export default function TeamsPage() {
 
     const loadTeams = async () => {
       try {
-        const [profileRes, allRes, myRes] = await Promise.all([
-          getMyProfile(),
+        const [profileRes, allRes, myRes, sentRes] = await Promise.all([
+          getMyProfile(controller.signal),
           fetchTeams(controller.signal),
           fetchMyTeams(controller.signal),
+          fetchMySentRequests(controller.signal),
         ]);
+        if (controller.signal.aborted) return;
         setCurrentUserId(profileRes?.profile?.id || '');
         setAllTeams(Array.isArray(allRes?.data) ? allRes.data : []);
         setMyTeams(Array.isArray(myRes?.data) ? myRes.data : []);
+        setSentRequests(Array.isArray(sentRes?.data) ? sentRes.data : []);
         setError('');
         setLoading(false);
       } catch (err) {
-        if (err.code === 'ERR_CANCELED' || err.name === 'CanceledError') {
+        if (
+          controller.signal.aborted ||
+          err.code === 'ERR_CANCELED' ||
+          err.name === 'CanceledError'
+        ) {
           return;
         }
         if (err.response?.status === 401) {
@@ -86,6 +107,36 @@ export default function TeamsPage() {
     setRefreshTick((prev) => prev + 1);
   };
 
+  const handleOpenComposer = (teamId) => {
+    setError('');
+    setSuccessMsg('');
+    setOpenRequestTeamId(teamId);
+    setRequestMessage('');
+  };
+
+  const handleSendJoinRequest = async (event, teamId) => {
+    event.preventDefault();
+    setSubmittingTeamId(teamId);
+    setError('');
+    setSuccessMsg('');
+
+    try {
+      const res = await sendTeamJoinRequest(teamId, requestMessage.trim());
+      setOpenRequestTeamId('');
+      setRequestMessage('');
+      setSuccessMsg(res?.message || 'Join request sent successfully!');
+      setRefreshTick((prev) => prev + 1);
+    } catch (err) {
+      if (err.response?.status === 401) {
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
+        setToken('');
+      }
+      setError(err.response?.data?.message || 'Failed to send join request.');
+    } finally {
+      setSubmittingTeamId('');
+    }
+  };
+
   if (!token) {
     return (
       <section className="card teams-auth-card">
@@ -97,8 +148,8 @@ export default function TeamsPage() {
           Sign In to Explore &amp; Create Teams
         </h1>
         <p className="coming-soon-card__desc">
-          Team creation requires your student JWT so SkillBridge can assign you
-          as team leader and verify project ownership.
+          Team creation and join requests require your student JWT so
+          SkillBridge can assign leaders and track applications securely.
         </p>
         <Link to="/profile" className="btn btn--primary">
           <LogIn size={16} />
@@ -108,6 +159,15 @@ export default function TeamsPage() {
     );
   }
 
+  const pendingTeamIds = new Set(
+    sentRequests
+      .filter((req) => req.status === 'Pending')
+      .map((req) => String(req.team?._id || req.team))
+  );
+  const pendingSentCount = pendingTeamIds.size;
+  const leadsAnyTeam = myTeams.some(
+    (team) => String(team.leader?._id || team.leader) === String(currentUserId)
+  );
   const displayedTeams = activeTab === 'my' ? myTeams : allTeams;
 
   return (
@@ -121,16 +181,32 @@ export default function TeamsPage() {
             <div>
               <h1 className="section-title">Collaboration Teams</h1>
               <p className="section-subtitle">
-                Form a team for your SkillBridge project or browse active
-                student teams.
+                Browse active student teams, request to join open spots, or form
+                a team for your project.
               </p>
             </div>
           </div>
 
-          <Link to="/teams/create" className="btn btn--primary">
-            <Plus size={16} />
-            <span>Create Team</span>
-          </Link>
+          <div className="teams-header-actions">
+            <Link to="/join-requests/my" className="btn btn--secondary">
+              <Send size={15} />
+              <span>
+                Sent Requests{pendingSentCount > 0 ? ` (${pendingSentCount})` : ''}
+              </span>
+            </Link>
+
+            {leadsAnyTeam && (
+              <Link to="/join-requests" className="btn btn--secondary">
+                <Inbox size={15} />
+                <span>Incoming Requests</span>
+              </Link>
+            )}
+
+            <Link to="/teams/create" className="btn btn--primary">
+              <Plus size={16} />
+              <span>Create Team</span>
+            </Link>
+          </div>
         </div>
 
         <div className="teams-tabs" role="tablist" aria-label="Team views">
@@ -177,7 +253,7 @@ export default function TeamsPage() {
           <div className="status-banner status-banner--disconnected">
             <AlertCircle size={18} />
             <div>
-              <strong>Could not load teams</strong>
+              <strong>Team Action Error</strong>
               <p>{error}</p>
             </div>
           </div>
@@ -212,7 +288,7 @@ export default function TeamsPage() {
           </h2>
           <p>
             {activeTab === 'my'
-              ? 'Create a team for one of your SkillBridge projects to get started.'
+              ? 'Create a team for one of your SkillBridge projects or request to join an open team.'
               : 'Be the first student to launch a collaboration team on SkillBridge.'}
           </p>
           <Link to="/teams/create" className="btn btn--primary">
@@ -229,9 +305,23 @@ export default function TeamsPage() {
             const isLeader =
               Boolean(currentUserId) &&
               String(leaderId) === String(currentUserId);
-            const memberCount = Array.isArray(team.members)
-              ? team.members.length
-              : 0;
+            const members = Array.isArray(team.members) ? team.members : [];
+            const memberCount = members.length;
+            const isMember =
+              Boolean(currentUserId) &&
+              members.some(
+                (member) =>
+                  String(member._id || member) === String(currentUserId)
+              );
+            const availableSpots = Math.max(0, team.maxMembers - memberCount);
+            const hasPendingRequest = pendingTeamIds.has(String(team._id));
+            const canRequestJoin =
+              !isLeader &&
+              !isMember &&
+              !hasPendingRequest &&
+              team.status === 'Open' &&
+              availableSpots > 0;
+            const isComposing = openRequestTeamId === team._id;
 
             return (
               <article key={team._id} className="card team-card">
@@ -269,12 +359,17 @@ export default function TeamsPage() {
                   <div className="team-card__members-header">
                     <span className="team-card__label">Team Members</span>
                     <span className="team-card__capacity">
-                      {memberCount} / {team.maxMembers} Members
+                      {memberCount} / {team.maxMembers} Members ·{' '}
+                      {availableSpots === 0
+                        ? 'Full'
+                        : `${availableSpots} ${
+                            availableSpots === 1 ? 'spot' : 'spots'
+                          } left`}
                     </span>
                   </div>
 
                   <div className="team-card__member-list">
-                    {(team.members || []).map((member) => {
+                    {members.map((member) => {
                       const memberIsLeader =
                         String(member._id) === String(leaderId);
                       return (
@@ -306,6 +401,90 @@ export default function TeamsPage() {
                     <Calendar size={14} aria-hidden="true" />
                     <span>{formatProjectDate(team.createdAt)}</span>
                   </span>
+                </div>
+
+                {isComposing && (
+                  <form
+                    className="team-join-composer"
+                    onSubmit={(e) => handleSendJoinRequest(e, team._id)}
+                  >
+                    <label
+                      htmlFor={`join-msg-${team._id}`}
+                      className="team-join-composer__label"
+                    >
+                      Optional joining message (max 500 characters)
+                    </label>
+                    <textarea
+                      id={`join-msg-${team._id}`}
+                      rows={2}
+                      maxLength={500}
+                      value={requestMessage}
+                      onChange={(e) => setRequestMessage(e.target.value)}
+                      placeholder="Introduce your skills and how you'd like to help..."
+                    />
+                    <div className="team-join-composer__actions">
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        disabled={submittingTeamId === team._id}
+                        onClick={() => setOpenRequestTeamId('')}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="btn btn--primary btn--sm"
+                        disabled={submittingTeamId === team._id}
+                      >
+                        <Send size={13} />
+                        <span>
+                          {submittingTeamId === team._id
+                            ? 'Sending...'
+                            : 'Send Request'}
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                <div className="team-card__actions">
+                  {isLeader ? (
+                    <Link
+                      to={`/teams/${team._id}/requests`}
+                      className="btn btn--secondary btn--sm"
+                    >
+                      <Inbox size={14} />
+                      <span>Manage Requests</span>
+                    </Link>
+                  ) : isMember ? (
+                    <span className="badge badge--indigo">Joined Member</span>
+                  ) : hasPendingRequest ? (
+                    <div className="team-card__pending-row">
+                      <span className="team-status-badge team-status--full">
+                        <Clock size={12} style={{ marginRight: 5 }} />
+                        Request Pending
+                      </span>
+                      <Link
+                        to="/join-requests/my"
+                        className="btn btn--secondary btn--sm"
+                      >
+                        View Sent Requests
+                      </Link>
+                    </div>
+                  ) : canRequestJoin && !isComposing ? (
+                    <button
+                      type="button"
+                      className="btn btn--primary btn--sm"
+                      onClick={() => handleOpenComposer(team._id)}
+                    >
+                      <UserPlus size={14} />
+                      <span>Request to Join</span>
+                    </button>
+                  ) : !canRequestJoin && !isComposing ? (
+                    <span className="badge badge--neutral">
+                      Not accepting requests
+                    </span>
+                  ) : null}
                 </div>
               </article>
             );

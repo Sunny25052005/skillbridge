@@ -6,7 +6,7 @@ export const TOKEN_STORAGE_KEY = 'skillbridge-token';
 const api = axios.create({
   baseURL: '/api',
   withCredentials: true,
-  timeout: 5000,
+  timeout: 15000,
 });
 
 // Automatically attach Bearer JWT token when present in localStorage
@@ -45,8 +45,8 @@ export const loginStudent = async (credentials) => {
 /**
  * Fetches the authenticated student's profile via GET /api/profile/me.
  */
-export const getMyProfile = async () => {
-  const response = await api.get('/profile/me');
+export const getMyProfile = async (signal) => {
+  const response = await api.get('/profile/me', { signal });
   return response.data;
 };
 
@@ -146,6 +146,54 @@ export const fetchMyTeams = async (signal) => {
  */
 export const createTeam = async (teamData) => {
   const response = await api.post('/teams', teamData);
+  return response.data;
+};
+
+/**
+ * Sends a join request to a team via POST /api/teams/:teamId/join-requests.
+ */
+export const sendTeamJoinRequest = async (teamId, message = '') => {
+  const response = await api.post(`/teams/${teamId}/join-requests`, { message });
+  return response.data;
+};
+
+/**
+ * Fetches join requests sent by the logged-in student via GET /api/join-requests/my.
+ */
+export const fetchMySentRequests = async (signal) => {
+  const response = await api.get('/join-requests/my', { signal });
+  return response.data;
+};
+
+/**
+ * Fetches pending incoming join requests for a team via GET /api/teams/:teamId/join-requests.
+ */
+export const fetchIncomingRequests = async (teamId, signal) => {
+  const response = await api.get(`/teams/${teamId}/join-requests`, { signal });
+  return response.data;
+};
+
+/**
+ * Cancels a pending sent join request via DELETE /api/join-requests/:requestId.
+ */
+export const cancelJoinRequest = async (requestId) => {
+  const response = await api.delete(`/join-requests/${requestId}`);
+  return response.data;
+};
+
+/**
+ * Accepts a pending incoming join request via PATCH /api/join-requests/:requestId/accept.
+ */
+export const acceptJoinRequest = async (requestId) => {
+  const response = await api.patch(`/join-requests/${requestId}/accept`);
+  return response.data;
+};
+
+/**
+ * Rejects a pending incoming join request via PATCH /api/join-requests/:requestId/reject.
+ */
+export const rejectJoinRequest = async (requestId) => {
+  const response = await api.patch(`/join-requests/${requestId}/reject`);
   return response.data;
 };
 

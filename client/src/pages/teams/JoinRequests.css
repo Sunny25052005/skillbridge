@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Incoming Join Requests (Team Leader Inbox)
+   ========================================================================== */
+.incoming-team-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.incoming-team-select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 260px;
+  flex: 1;
+  max-width: 420px;
+}
+
+.incoming-team-select-wrap label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.incoming-team-select-wrap select {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface-muted);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.incoming-team-select-wrap select:focus {
+  border-color: var(--brand-indigo);
+}
+
+.incoming-team-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.incoming-requester-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.incoming-requester-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.incoming-skill-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background-color: var(--brand-soft-bg);
+  color: var(--brand-soft-text);
+}
+
+.incoming-action-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn--success {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.btn--success:hover:not(:disabled) {
+  filter: brightness(0.95);
+}

@@ -8,6 +8,7 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const developerRoutes = require('./routes/developerRoutes');
 const healthRoutes = require('./routes/healthRoutes');
+const joinRequestRoutes = require('./routes/joinRequestRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const projectRoutes = require('./routes/projectRoutes');
 const teamRoutes = require('./routes/teamRoutes');
@@ -35,6 +36,7 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/developers', developerRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/teams', teamRoutes);
+app.use('/api', joinRequestRoutes);
 
 // Handle malformed JSON request bodies cleanly
 app.use((err, req, res, next) => {
