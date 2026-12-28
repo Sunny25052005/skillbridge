@@ -10,6 +10,7 @@ import ProjectsPage from './pages/projects/ProjectsPage';
 import CreateTeamPage from './pages/teams/CreateTeamPage';
 import JoinRequestsPage from './pages/teams/JoinRequestsPage';
 import MyRequestsPage from './pages/teams/MyRequestsPage';
+import TeamDetailsPage from './pages/teams/TeamDetailsPage';
 import TeamsPage from './pages/teams/TeamsPage';
 import './App.css';
 
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/teams" element={<TeamsPage />} />
           <Route path="/teams/create" element={<CreateTeamPage />} />
           <Route path="/teams/:teamId/requests" element={<JoinRequestsPage />} />
+          <Route path="/teams/:teamId" element={<TeamDetailsPage />} />
           <Route path="/join-requests" element={<JoinRequestsPage />} />
           <Route path="/join-requests/my" element={<MyRequestsPage />} />
           <Route path="/profile" element={<ProfilePage />} />

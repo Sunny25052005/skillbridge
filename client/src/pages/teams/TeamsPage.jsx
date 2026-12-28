@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Clock,
   Crown,
+  Eye,
   FolderKanban,
   Inbox,
   Loader2,
@@ -327,7 +328,14 @@ export default function TeamsPage() {
               <article key={team._id} className="card team-card">
                 <div className="team-card__header">
                   <div>
-                    <h2 className="team-card__name">{team.name}</h2>
+                    <h2 className="team-card__name">
+                      <Link
+                        to={`/teams/${team._id}`}
+                        className="team-card__name-link"
+                      >
+                        {team.name}
+                      </Link>
+                    </h2>
                     {team.project?._id ? (
                       <Link
                         to={`/projects/${team.project._id}`}
@@ -448,6 +456,14 @@ export default function TeamsPage() {
                 )}
 
                 <div className="team-card__actions">
+                  <Link
+                    to={`/teams/${team._id}`}
+                    className="btn btn--secondary btn--sm"
+                  >
+                    <Eye size={14} />
+                    <span>Team Details</span>
+                  </Link>
+
                   {isLeader ? (
                     <Link
                       to={`/teams/${team._id}/requests`}

@@ -18,14 +18,15 @@ SkillBridge/
 │   │   ├── components/
 │   │   │   ├── common/ComingSoon.jsx
 │   │   │   ├── dashboard/           # GetStartedCard, StatCard, SystemStatusCard
-│   │   │   └── layout/              # MainLayout, Sidebar, TopNav
+│   │   │   ├── layout/              # MainLayout, Sidebar, TopNav
+│   │   │   └── teams/               # TeamMembers, MemberCard & TeamMembers.css
 │   │   ├── context/                 # Light/dark ThemeContext & hooks
 │   │   ├── pages/
 │   │   │   ├── dashboard/DashboardPage.jsx
 │   │   │   ├── profile/             # ProfilePage, TagEditor, Profile.css
 │   │   │   ├── discover/            # DiscoverPage, DeveloperCard, Discover.css
 │   │   │   ├── projects/            # ProjectsPage, CreateProjectPage, ProjectDetailsPage, projectUtils.js & CSS
-│   │   │   └── teams/               # TeamsPage, CreateTeamPage, JoinRequestsPage, MyRequestsPage & CSS
+│   │   │   └── teams/               # TeamsPage, CreateTeamPage, TeamDetailsPage, JoinRequestsPage, MyRequestsPage & CSS
 │   │   ├── services/api.js          # Axios instance (/api proxy) + JWT interceptor
 │   │   └── App.jsx
 │   └── vite.config.js               # Proxies /api requests to http://localhost:5000
@@ -35,7 +36,7 @@ SkillBridge/
 │   ├── middleware/authMiddleware.js # JWT Bearer verification (protect)
 │   ├── models/                      # User, Project, Team, JoinRequest
 │   ├── routes/                      # health, auth, profile, developer, project, team, joinRequest routes
-│   ├── utils/                       # compatibilityScore, stringArray
+│   ├── utils/                       # compatibilityScore, stringArray, transaction
 │   └── server.js
 ├── .gitignore
 └── README.md
@@ -58,12 +59,13 @@ SkillBridge/
 - **Compatibility Scoring:** Jaccard similarity across normalized skills (70%) and interests (30%), returning `compatibilityScore`, `matchingSkills`, and `matchingInterests`
 - **Discover Page (`/discover`):** Debounced search, filters, quick skill pills, compatibility badges with highlighted matches, sorting, pagination, and responsive light/dark states
 
-### Week 3 (Days 1–4): Projects, Details, Teams & Join Requests
+### Week 3 (Days 1–5): Projects, Details, Teams, Join Requests & Member Management
 - **Project Model (`Project.js`):** Title, description, category, `techStack`, `requiredSkills`, `owner` (`ObjectId` ref to `User`), `status` (`Planning`, `In Progress`, `Completed`), and timestamps
 - **Project CRUD APIs (`/api/projects*`):** Create (`POST /`), list all (`GET /`), list mine (`GET /my`), details (`GET /:id` with safe public owner profile fields), and owner-only (`403` enforced) update (`PUT /:id`) & delete (`DELETE /:id`)
 - **Projects Frontend (`/projects`, `/projects/create`, `/projects/edit/:id`, `/projects/:id`):** All Projects / My Projects tabs, dedicated Project Details page with owner public profile card, reusable `TagEditor` for stacks & skills, and owner-only edit/delete confirmation
 - **Team Model & Creation (`Team.js`, `/api/teams*`, `/teams`, `/teams/create`):** One-team-per-project (`unique` `project` ref), server-enforced project-owner check (`403`), automatic `leader` & unique `members` assignment via `pre('validate')` hook, All Teams / My Teams tabs, and Create Team form selecting from owned projects
 - **Team Join Requests (`JoinRequest.js`, `joinRequestController.js`, `/teams/:teamId/requests`, `/join-requests/my`):** Partial unique index preventing duplicate pending requests, optional MongoDB transactions + atomic capacity predicates (`$expr`) preventing concurrent over-capacity bugs, Request to Join cards, Sent Requests cancellation, and Leader Inbox Accept/Reject actions
+- **Team Member Management (`teamController.js`, `TeamDetailsPage.jsx`, `TeamMembers.jsx`, `/teams/:teamId`):** View populated member profiles & leader badge (`GET /api/teams/:teamId/members`), leader-only member removal with atomic `$pull` & `'Full' -> 'Open'` sync (`DELETE /api/teams/:teamId/members/:userId`), ordinary member self-leave blocking leader exit (`DELETE /api/teams/:teamId/leave`), and validated leader-only team edits (`PUT /api/teams/:teamId` preventing `maxMembers < members.length`)
 
 ## API Endpoints Summary
 
@@ -85,6 +87,10 @@ SkillBridge/
 | `POST` | `/api/teams` | Private | Create team for own project (`403` non-owner, `409` duplicate) |
 | `GET` | `/api/teams` | Private | List all teams with safe project, leader & member details |
 | `GET` | `/api/teams/my` | Private | List teams led or joined by the logged-in student |
+| `GET` | `/api/teams/:teamId/members` | Private | Fetch team details and populated member roster (public fields only) |
+| `DELETE` | `/api/teams/:teamId/members/:userId` | Private | Remove member from team (team leader only; blocks self-removal) |
+| `DELETE` | `/api/teams/:teamId/leave` | Private | Leave a joined team (ordinary members only; blocks team leader) |
+| `PUT` | `/api/teams/:teamId` | Private | Update team name, description & `maxMembers` (leader only) |
 | `POST` | `/api/teams/:teamId/join-requests` | Private | Send a join request to an open team |
 | `GET` | `/api/join-requests/my` | Private | List join requests sent by the logged-in student |
 | `GET` | `/api/teams/:teamId/join-requests` | Private | View pending incoming requests (team leader only) |

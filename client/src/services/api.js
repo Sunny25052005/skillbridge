@@ -197,4 +197,36 @@ export const rejectJoinRequest = async (requestId) => {
   return response.data;
 };
 
+/**
+ * Fetches full team info and safe member profiles via GET /api/teams/:teamId/members.
+ */
+export const fetchTeamMembers = async (teamId, signal) => {
+  const response = await api.get(`/teams/${teamId}/members`, { signal });
+  return response.data;
+};
+
+/**
+ * Removes a member from a team (leader only) via DELETE /api/teams/:teamId/members/:userId.
+ */
+export const removeTeamMember = async (teamId, userId) => {
+  const response = await api.delete(`/teams/${teamId}/members/${userId}`);
+  return response.data;
+};
+
+/**
+ * Leaves a team as an ordinary member via DELETE /api/teams/:teamId/leave.
+ */
+export const leaveTeam = async (teamId) => {
+  const response = await api.delete(`/teams/${teamId}/leave`);
+  return response.data;
+};
+
+/**
+ * Updates team name, description, or maxMembers (leader only) via PUT /api/teams/:teamId.
+ */
+export const updateTeamInfo = async (teamId, payload) => {
+  const response = await api.put(`/teams/${teamId}`, payload);
+  return response.data;
+};
+
 export default api;

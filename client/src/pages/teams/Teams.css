@@ -124,6 +124,15 @@
   line-height: 1.35;
 }
 
+.team-card__name-link {
+  color: inherit;
+  transition: color 0.15s ease;
+}
+
+.team-card__name-link:hover {
+  color: var(--brand-indigo);
+}
+
 .team-card__project-link {
   margin-top: 5px;
   display: inline-flex;
