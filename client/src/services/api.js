@@ -126,10 +126,18 @@ export const deleteProject = async (projectId) => {
 };
 
 /**
- * Fetches all teams via GET /api/teams.
+ * Fetches all teams via GET /api/teams with optional search and excludeOwn query params.
+ * Supports fetchTeams(signal) for backwards compatibility as well as fetchTeams(params, signal).
  */
-export const fetchTeams = async (signal) => {
-  const response = await api.get('/teams', { signal });
+export const fetchTeams = async (paramsOrSignal, maybeSignal) => {
+  const isAbortSignal =
+    paramsOrSignal &&
+    typeof paramsOrSignal === 'object' &&
+    'aborted' in paramsOrSignal;
+  const params = isAbortSignal ? undefined : paramsOrSignal;
+  const signal = isAbortSignal ? paramsOrSignal : maybeSignal;
+
+  const response = await api.get('/teams', { params, signal });
   return response.data;
 };
 
@@ -226,6 +234,60 @@ export const leaveTeam = async (teamId) => {
  */
 export const updateTeamInfo = async (teamId, payload) => {
   const response = await api.put(`/teams/${teamId}`, payload);
+  return response.data;
+};
+
+/**
+ * Sends a team-to-team collaboration request via POST /api/collaborations.
+ */
+export const sendCollaborationRequest = async (payload) => {
+  const response = await api.post('/collaborations', payload);
+  return response.data;
+};
+
+/**
+ * Fetches sent collaboration requests via GET /api/collaborations/sent.
+ */
+export const fetchSentCollaborations = async (signal, teamId) => {
+  const response = await api.get('/collaborations/sent', {
+    params: teamId ? { teamId } : undefined,
+    signal,
+  });
+  return response.data;
+};
+
+/**
+ * Fetches received collaboration requests via GET /api/collaborations/received.
+ */
+export const fetchReceivedCollaborations = async (signal, teamId) => {
+  const response = await api.get('/collaborations/received', {
+    params: teamId ? { teamId } : undefined,
+    signal,
+  });
+  return response.data;
+};
+
+/**
+ * Accepts a pending collaboration request via PATCH /api/collaborations/:requestId/accept.
+ */
+export const acceptCollaborationRequest = async (requestId) => {
+  const response = await api.patch(`/collaborations/${requestId}/accept`);
+  return response.data;
+};
+
+/**
+ * Rejects a pending collaboration request via PATCH /api/collaborations/:requestId/reject.
+ */
+export const rejectCollaborationRequest = async (requestId) => {
+  const response = await api.patch(`/collaborations/${requestId}/reject`);
+  return response.data;
+};
+
+/**
+ * Cancels a pending sent collaboration request via DELETE /api/collaborations/:requestId.
+ */
+export const cancelCollaborationRequest = async (requestId) => {
+  const response = await api.delete(`/collaborations/${requestId}`);
   return response.data;
 };
 

@@ -5,7 +5,10 @@ const { createHttpError, runWithOptionalTransaction } = require('../utils/transa
 
 const PUBLIC_TEAM_USER_FIELDS =
   'name college department graduationYear bio profileImage skills interests experienceLevel availability github linkedin';
-const PUBLIC_TEAM_PROJECT_FIELDS = 'title category status owner';
+const PUBLIC_TEAM_PROJECT_FIELDS =
+  'title category status owner techStack requiredSkills';
+
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const ALLOWED_TEAM_FIELDS = new Set([
   'name',
@@ -243,13 +246,33 @@ const createTeam = async (req, res) => {
 };
 
 /**
- * @desc    Fetch all available teams with safe project, leader, and member details
+ * @desc    Fetch all available teams with optional search (team name / project title) and excludeOwn
  * @route   GET /api/teams
  * @access  Private
  */
 const getAllTeams = async (req, res) => {
   try {
-    const teams = await populateTeamQuery(Team.find().sort({ createdAt: -1 })).lean();
+    const query = {};
+    const { search, excludeOwn } = req.query;
+
+    if (excludeOwn === 'true') {
+      query.leader = { $ne: req.user._id };
+      query.members = { $ne: req.user._id };
+    }
+
+    if (typeof search === 'string' && search.trim()) {
+      const safePattern = new RegExp(escapeRegex(search.trim()), 'i');
+      const matchingProjectIds = await Project.find({
+        title: safePattern,
+      }).distinct('_id');
+
+      query.$or = [
+        { name: safePattern },
+        { project: { $in: matchingProjectIds } },
+      ];
+    }
+
+    const teams = await populateTeamQuery(Team.find(query).sort({ createdAt: -1 })).lean();
 
     return res.status(200).json({
       success: true,

@@ -8,6 +8,8 @@ import CreateProjectPage from './pages/projects/CreateProjectPage';
 import ProjectDetailsPage from './pages/projects/ProjectDetailsPage';
 import ProjectsPage from './pages/projects/ProjectsPage';
 import CreateTeamPage from './pages/teams/CreateTeamPage';
+import CollaborationRequestsPage from './pages/teams/CollaborationRequestsPage';
+import CollaborationsPage from './pages/teams/CollaborationsPage';
 import JoinRequestsPage from './pages/teams/JoinRequestsPage';
 import MyRequestsPage from './pages/teams/MyRequestsPage';
 import TeamDetailsPage from './pages/teams/TeamDetailsPage';
@@ -29,6 +31,11 @@ export default function App() {
           <Route path="/teams/create" element={<CreateTeamPage />} />
           <Route path="/teams/:teamId/requests" element={<JoinRequestsPage />} />
           <Route path="/teams/:teamId" element={<TeamDetailsPage />} />
+          <Route path="/collaborations" element={<CollaborationsPage />} />
+          <Route
+            path="/collaborations/requests"
+            element={<CollaborationRequestsPage />}
+          />
           <Route path="/join-requests" element={<JoinRequestsPage />} />
           <Route path="/join-requests/my" element={<MyRequestsPage />} />
           <Route path="/profile" element={<ProfilePage />} />

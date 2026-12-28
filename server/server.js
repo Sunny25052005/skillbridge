@@ -6,6 +6,7 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
+const collaborationRoutes = require('./routes/collaborationRoutes');
 const developerRoutes = require('./routes/developerRoutes');
 const healthRoutes = require('./routes/healthRoutes');
 const joinRequestRoutes = require('./routes/joinRequestRoutes');
@@ -36,6 +37,7 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/developers', developerRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/teams', teamRoutes);
+app.use('/api/collaborations', collaborationRoutes);
 app.use('/api', joinRequestRoutes);
 
 // Handle malformed JSON request bodies cleanly

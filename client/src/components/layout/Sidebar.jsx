@@ -1,6 +1,7 @@
 import {
   Compass,
   FolderKanban,
+  Handshake,
   LayoutDashboard,
   Settings,
   Sparkles,
@@ -15,6 +16,7 @@ const NAV_ITEMS = [
   { label: 'Discover Developers', to: '/discover', icon: Compass },
   { label: 'Projects', to: '/projects', icon: FolderKanban },
   { label: 'My Teams', to: '/teams', icon: Users },
+  { label: 'Collaborations', to: '/collaborations', icon: Handshake },
   { label: 'Profile', to: '/profile', icon: UserCircle },
   { label: 'Settings', to: '/settings', icon: Settings },
 ];

@@ -6,6 +6,7 @@ import {
   Crown,
   Eye,
   FolderKanban,
+  Handshake,
   Inbox,
   Loader2,
   LogIn,
@@ -189,6 +190,11 @@ export default function TeamsPage() {
           </div>
 
           <div className="teams-header-actions">
+            <Link to="/collaborations" className="btn btn--secondary">
+              <Handshake size={15} />
+              <span>Collaborations</span>
+            </Link>
+
             <Link to="/join-requests/my" className="btn btn--secondary">
               <Send size={15} />
               <span>
